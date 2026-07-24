@@ -1,0 +1,495 @@
+{
+  "_type": "export",
+  "__export_format": 4,
+  "__export_date": "2024-01-01T00:00:00.000Z",
+  "__export_source": "insomnia.desktop.app:v9",
+  "resources": [
+
+    {
+      "_id": "wrk_parcelbox",
+      "parentId": null,
+      "modified": 1700000000000,
+      "created": 1700000000000,
+      "name": "ParcelBox International Couriers",
+      "description": "Parcel Box International Couriers — REST API Collection\nBase URL: http://localhost:8080/api\n\nAdmin: admin@parcelbox.com / Admin@123",
+      "scope": "collection",
+      "_type": "workspace"
+    },
+
+    {
+      "_id": "env_base",
+      "parentId": "wrk_parcelbox",
+      "modified": 1700000000000,
+      "created": 1700000000000,
+      "name": "Base Environment",
+      "data": {
+        "base_url": "http://localhost:8080/api",
+        "access_token": "",
+        "refresh_token": "",
+        "customer_id": "",
+        "shipment_id": ""
+      },
+      "dataPropertyOrder": {
+        "&": ["base_url","access_token","refresh_token","customer_id","shipment_id"]
+      },
+      "color": null,
+      "isPrivate": false,
+      "_type": "environment"
+    },
+
+    {
+      "_id": "fld_auth",
+      "parentId": "wrk_parcelbox",
+      "modified": 1700000000000,
+      "created": 1700000000000,
+      "name": "🔐 Authentication",
+      "_type": "request_group"
+    },
+    {
+      "_id": "req_register",
+      "parentId": "fld_auth",
+      "modified": 1700000000000,
+      "created": 1700000000000,
+      "name": "Register Customer",
+      "method": "POST",
+      "url": "{{ _.base_url }}/auth/register",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"firstName\": \"Test\",\n  \"lastName\": \"Customer\",\n  \"email\": \"testcustomer@example.com\",\n  \"phone\": \"9876543210\",\n  \"password\": \"Test@1234\",\n  \"confirmPassword\": \"Test@1234\",\n  \"companyName\": \"\",\n  \"isBusiness\": false\n}"
+      },
+      "headers": [{ "name": "Content-Type", "value": "application/json" }],
+      "description": "Register a new customer account.\n\nResponse contains accessToken + refreshToken — copy them into environment variables.",
+      "_type": "request"
+    },
+    {
+      "_id": "req_login_admin",
+      "parentId": "fld_auth",
+      "modified": 1700000000000,
+      "created": 1700000000000,
+      "name": "Login — Admin",
+      "method": "POST",
+      "url": "{{ _.base_url }}/auth/login",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"email\": \"admin@parcelbox.com\",\n  \"password\": \"Admin@123\"\n}"
+      },
+      "headers": [{ "name": "Content-Type", "value": "application/json" }],
+      "description": "Login as Admin.\n\nCopy data.accessToken → base_url env 'access_token'\nCopy data.refreshToken → env 'refresh_token'\nCopy data.customerId → env 'customer_id'",
+      "_type": "request"
+    },
+    {
+      "_id": "req_login_manager",
+      "parentId": "fld_auth",
+      "modified": 1700000000000,
+      "created": 1700000000000,
+      "name": "Login — Manager",
+      "method": "POST",
+      "url": "{{ _.base_url }}/auth/login",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"email\": \"manager@parcelbox.com\",\n  \"password\": \"Manager@123\"\n}"
+      },
+      "headers": [{ "name": "Content-Type", "value": "application/json" }],
+      "_type": "request"
+    },
+    {
+      "_id": "req_login_customer",
+      "parentId": "fld_auth",
+      "modified": 1700000000000,
+      "created": 1700000000000,
+      "name": "Login — Customer",
+      "method": "POST",
+      "url": "{{ _.base_url }}/auth/login",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"email\": \"testcustomer@example.com\",\n  \"password\": \"Test@1234\"\n}"
+      },
+      "headers": [{ "name": "Content-Type", "value": "application/json" }],
+      "_type": "request"
+    },
+    {
+      "_id": "req_refresh",
+      "parentId": "fld_auth",
+      "modified": 1700000000000,
+      "created": 1700000000000,
+      "name": "Refresh Token",
+      "method": "POST",
+      "url": "{{ _.base_url }}/auth/refresh?token={{ _.refresh_token }}",
+      "body": { "mimeType": "application/json", "text": "" },
+      "headers": [],
+      "description": "Get a new access token using the refresh token.",
+      "_type": "request"
+    },
+    {
+      "_id": "req_logout",
+      "parentId": "fld_auth",
+      "modified": 1700000000000,
+      "created": 1700000000000,
+      "name": "Logout",
+      "method": "POST",
+      "url": "{{ _.base_url }}/auth/logout?userId=1",
+      "body": { "mimeType": "application/json", "text": "" },
+      "headers": [{ "name": "Authorization", "value": "Bearer {{ _.access_token }}" }],
+      "_type": "request"
+    },
+
+    {
+      "_id": "fld_public",
+      "parentId": "wrk_parcelbox",
+      "modified": 1700000000000,
+      "created": 1700000000000,
+      "name": "🌐 Public Website APIs",
+      "_type": "request_group"
+    },
+    {
+      "_id": "req_countries",
+      "parentId": "fld_public",
+      "modified": 1700000000000,
+      "created": 1700000000000,
+      "name": "Get All Countries",
+      "method": "GET",
+      "url": "{{ _.base_url }}/public/countries",
+      "body": {},
+      "headers": [],
+      "description": "Returns all active destination countries.",
+      "_type": "request"
+    },
+    {
+      "_id": "req_countries_popular",
+      "parentId": "fld_public",
+      "modified": 1700000000000,
+      "created": 1700000000000,
+      "name": "Get Popular Countries",
+      "method": "GET",
+      "url": "{{ _.base_url }}/public/countries/popular",
+      "body": {},
+      "headers": [],
+      "_type": "request"
+    },
+    {
+      "_id": "req_courier_partners",
+      "parentId": "fld_public",
+      "modified": 1700000000000,
+      "created": 1700000000000,
+      "name": "Get Courier Partners",
+      "method": "GET",
+      "url": "{{ _.base_url }}/public/courier-partners",
+      "body": {},
+      "headers": [],
+      "_type": "request"
+    },
+    {
+      "_id": "req_testimonials",
+      "parentId": "fld_public",
+      "modified": 1700000000000,
+      "created": 1700000000000,
+      "name": "Get Testimonials",
+      "method": "GET",
+      "url": "{{ _.base_url }}/public/testimonials",
+      "body": {},
+      "headers": [],
+      "_type": "request"
+    },
+    {
+      "_id": "req_faqs",
+      "parentId": "fld_public",
+      "modified": 1700000000000,
+      "created": 1700000000000,
+      "name": "Get FAQs",
+      "method": "GET",
+      "url": "{{ _.base_url }}/public/faqs",
+      "body": {},
+      "headers": [],
+      "_type": "request"
+    },
+    {
+      "_id": "req_settings",
+      "parentId": "fld_public",
+      "modified": 1700000000000,
+      "created": 1700000000000,
+      "name": "Get Public Settings",
+      "method": "GET",
+      "url": "{{ _.base_url }}/public/settings",
+      "body": {},
+      "headers": [],
+      "description": "Returns company info: name, address, phone, email, stats, etc.",
+      "_type": "request"
+    },
+    {
+      "_id": "req_public_quote",
+      "parentId": "fld_public",
+      "modified": 1700000000000,
+      "created": 1700000000000,
+      "name": "Get Shipping Quote",
+      "method": "POST",
+      "url": "{{ _.base_url }}/public/quote",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"countryId\": 1,\n  \"serviceType\": \"EXPRESS\",\n  \"parcelType\": \"DOCUMENT\",\n  \"weight\": 0.5,\n  \"insuranceRequired\": false\n}"
+      },
+      "headers": [{ "name": "Content-Type", "value": "application/json" }],
+      "description": "Calculate shipping quote without login.\n\ncountryId: 1=USA, 2=UK, 3=Canada, 4=Australia, 7=Singapore\nserviceType: EXPRESS | ECONOMY | STANDARD\nparcelType: DOCUMENT | PARCEL | MEDICINE | ELECTRONICS | GIFT",
+      "_type": "request"
+    },
+    {
+      "_id": "req_public_quote_volumetric",
+      "parentId": "fld_public",
+      "modified": 1700000000000,
+      "created": 1700000000000,
+      "name": "Get Quote (with Dimensions)",
+      "method": "POST",
+      "url": "{{ _.base_url }}/public/quote",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"countryId\": 1,\n  \"serviceType\": \"ECONOMY\",\n  \"parcelType\": \"PARCEL\",\n  \"weight\": 2.0,\n  \"length\": 30,\n  \"width\": 20,\n  \"height\": 15,\n  \"insuranceRequired\": true,\n  \"declaredValue\": 5000\n}"
+      },
+      "headers": [{ "name": "Content-Type", "value": "application/json" }],
+      "description": "Volumetric weight = (L×W×H)/5000. Chargeable = max(actual, volumetric).",
+      "_type": "request"
+    },
+    {
+      "_id": "req_contact",
+      "parentId": "fld_public",
+      "modified": 1700000000000,
+      "created": 1700000000000,
+      "name": "Submit Contact Form",
+      "method": "POST",
+      "url": "{{ _.base_url }}/public/contact",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"fullName\": \"Rajesh Kumar\",\n  \"email\": \"rajesh@example.com\",\n  \"phone\": \"9876543210\",\n  \"subject\": \"Shipping enquiry to USA\",\n  \"message\": \"I want to send 2kg of documents to New York. Please advise on best service and pricing.\"\n}"
+      },
+      "headers": [{ "name": "Content-Type", "value": "application/json" }],
+      "_type": "request"
+    },
+
+    {
+      "_id": "fld_tracking",
+      "parentId": "wrk_parcelbox",
+      "modified": 1700000000000,
+      "created": 1700000000000,
+      "name": "📍 Tracking (Public)",
+      "_type": "request_group"
+    },
+    {
+      "_id": "req_track",
+      "parentId": "fld_tracking",
+      "modified": 1700000000000,
+      "created": 1700000000000,
+      "name": "Track Shipment",
+      "method": "GET",
+      "url": "{{ _.base_url }}/tracking/PBX-20240101-1000",
+      "body": {},
+      "headers": [],
+      "description": "Track by shipment number.\nReplace PBX-20240101-1000 with an actual shipment number from your system.\n\nReturns: status, currentLocation, estimatedDelivery, timeline[]",
+      "_type": "request"
+    },
+
+    {
+      "_id": "fld_customer",
+      "parentId": "wrk_parcelbox",
+      "modified": 1700000000000,
+      "created": 1700000000000,
+      "name": "👤 Customer Portal",
+      "_type": "request_group"
+    },
+    {
+      "_id": "req_cust_shipments",
+      "parentId": "fld_customer",
+      "modified": 1700000000000,
+      "created": 1700000000000,
+      "name": "Get My Shipments",
+      "method": "GET",
+      "url": "{{ _.base_url }}/customer/{{ _.customer_id }}/shipments?page=0&size=10",
+      "body": {},
+      "headers": [{ "name": "Authorization", "value": "Bearer {{ _.access_token }}" }],
+      "description": "List all shipments for a customer. Paginated.\nSet customer_id in environment variable after login.",
+      "_type": "request"
+    },
+    {
+      "_id": "req_cust_create_shipment",
+      "parentId": "fld_customer",
+      "modified": 1700000000000,
+      "created": 1700000000000,
+      "name": "Create Shipment",
+      "method": "POST",
+      "url": "{{ _.base_url }}/customer/shipments",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"customerId\": 1,\n  \"destinationCountryId\": 1,\n  \"courierPartnerId\": 1,\n  \"recipientName\": \"John Smith\",\n  \"recipientPhone\": \"+1-555-0100\",\n  \"recipientEmail\": \"john.smith@email.com\",\n  \"recipientAddress\": \"123 Main Street, Apt 4B\",\n  \"recipientCity\": \"New York\",\n  \"recipientState\": \"New York\",\n  \"recipientPostalCode\": \"10001\",\n  \"serviceType\": \"EXPRESS\",\n  \"parcelType\": \"DOCUMENT\",\n  \"description\": \"Important documents - passport copy and certificates\",\n  \"weight\": 0.5,\n  \"declaredValue\": 1000,\n  \"pickupDate\": \"2024-12-20\",\n  \"specialInstructions\": \"Handle with care\",\n  \"paymentMethod\": \"UPI\"\n}"
+      },
+      "headers": [
+        { "name": "Content-Type", "value": "application/json" },
+        { "name": "Authorization", "value": "Bearer {{ _.access_token }}" }
+      ],
+      "description": "Create a new shipment booking.\n\ncountryId: 1=USA 2=UK 3=Canada 4=Australia 5=Germany 6=France 7=Singapore 8=UAE\ncourierPartnerId: 1=FedEx 2=DHL 3=UPS 4=Aramex 5=BlueDart 6=DTDC 7=IndiaPost\nserviceType: EXPRESS | ECONOMY | STANDARD",
+      "_type": "request"
+    },
+    {
+      "_id": "req_cust_get_shipment",
+      "parentId": "fld_customer",
+      "modified": 1700000000000,
+      "created": 1700000000000,
+      "name": "Get Shipment by ID",
+      "method": "GET",
+      "url": "{{ _.base_url }}/customer/shipments/{{ _.shipment_id }}",
+      "body": {},
+      "headers": [{ "name": "Authorization", "value": "Bearer {{ _.access_token }}" }],
+      "description": "Set shipment_id in environment after creating a shipment.",
+      "_type": "request"
+    },
+    {
+      "_id": "req_cust_quote",
+      "parentId": "fld_customer",
+      "modified": 1700000000000,
+      "created": 1700000000000,
+      "name": "Get Quote (Authenticated)",
+      "method": "POST",
+      "url": "{{ _.base_url }}/customer/quote",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"countryId\": 2,\n  \"serviceType\": \"EXPRESS\",\n  \"parcelType\": \"PARCEL\",\n  \"weight\": 3.5,\n  \"length\": 40,\n  \"width\": 30,\n  \"height\": 20,\n  \"insuranceRequired\": true,\n  \"declaredValue\": 15000\n}"
+      },
+      "headers": [
+        { "name": "Content-Type", "value": "application/json" },
+        { "name": "Authorization", "value": "Bearer {{ _.access_token }}" }
+      ],
+      "_type": "request"
+    },
+
+    {
+      "_id": "fld_admin",
+      "parentId": "wrk_parcelbox",
+      "modified": 1700000000000,
+      "created": 1700000000000,
+      "name": "🛡️ Admin Panel",
+      "_type": "request_group"
+    },
+    {
+      "_id": "req_admin_dashboard",
+      "parentId": "fld_admin",
+      "modified": 1700000000000,
+      "created": 1700000000000,
+      "name": "Dashboard Stats",
+      "method": "GET",
+      "url": "{{ _.base_url }}/admin/dashboard",
+      "body": {},
+      "headers": [{ "name": "Authorization", "value": "Bearer {{ _.access_token }}" }],
+      "description": "Returns: totalShipments, deliveredShipments, totalCustomers, totalRevenue, revenueThisMonth, pendingPickups, unreadMessages, shipmentsByStatus map, monthlyData[]",
+      "_type": "request"
+    },
+    {
+      "_id": "req_admin_shipments",
+      "parentId": "fld_admin",
+      "modified": 1700000000000,
+      "created": 1700000000000,
+      "name": "Get All Shipments",
+      "method": "GET",
+      "url": "{{ _.base_url }}/admin/shipments?page=0&size=20",
+      "body": {},
+      "headers": [{ "name": "Authorization", "value": "Bearer {{ _.access_token }}" }],
+      "description": "Paginated list of all shipments.\nOptional: add &search=PBX or &search=John to filter.",
+      "_type": "request"
+    },
+    {
+      "_id": "req_admin_shipments_search",
+      "parentId": "fld_admin",
+      "modified": 1700000000000,
+      "created": 1700000000000,
+      "name": "Search Shipments",
+      "method": "GET",
+      "url": "{{ _.base_url }}/admin/shipments?page=0&size=20&search=PBX",
+      "body": {},
+      "headers": [{ "name": "Authorization", "value": "Bearer {{ _.access_token }}" }],
+      "_type": "request"
+    },
+    {
+      "_id": "req_admin_update_status",
+      "parentId": "fld_admin",
+      "modified": 1700000000000,
+      "created": 1700000000000,
+      "name": "Update Shipment Status",
+      "method": "PUT",
+      "url": "{{ _.base_url }}/admin/shipments/{{ _.shipment_id }}/status?status=IN_TRANSIT&location=Mumbai%2C%20India&description=Shipment%20received%20at%20Mumbai%20hub",
+      "body": {},
+      "headers": [{ "name": "Authorization", "value": "Bearer {{ _.access_token }}" }],
+      "description": "Update shipment status and add a tracking event.\n\nAvailable statuses:\nPENDING → PICKUP_SCHEDULED → PICKED_UP → IN_TRANSIT → CUSTOMS_CLEARANCE → ARRIVED → OUT_FOR_DELIVERY → DELIVERED → RETURNED | CANCELLED",
+      "_type": "request"
+    },
+    {
+      "_id": "req_admin_status_delivered",
+      "parentId": "fld_admin",
+      "modified": 1700000000000,
+      "created": 1700000000000,
+      "name": "Mark as Delivered",
+      "method": "PUT",
+      "url": "{{ _.base_url }}/admin/shipments/{{ _.shipment_id }}/status?status=DELIVERED&location=New%20York%2C%20USA&description=Package%20delivered%20to%20recipient",
+      "body": {},
+      "headers": [{ "name": "Authorization", "value": "Bearer {{ _.access_token }}" }],
+      "_type": "request"
+    },
+    {
+      "_id": "req_admin_delete_shipment",
+      "parentId": "fld_admin",
+      "modified": 1700000000000,
+      "created": 1700000000000,
+      "name": "Delete Shipment (Soft)",
+      "method": "DELETE",
+      "url": "{{ _.base_url }}/admin/shipments/{{ _.shipment_id }}",
+      "body": {},
+      "headers": [{ "name": "Authorization", "value": "Bearer {{ _.access_token }}" }],
+      "description": "Soft-deletes the shipment (sets is_deleted=true). Requires ADMIN role.",
+      "_type": "request"
+    },
+    {
+      "_id": "req_admin_messages",
+      "parentId": "fld_admin",
+      "modified": 1700000000000,
+      "created": 1700000000000,
+      "name": "Get Contact Messages",
+      "method": "GET",
+      "url": "{{ _.base_url }}/admin/contact-messages?page=0&size=20",
+      "body": {},
+      "headers": [{ "name": "Authorization", "value": "Bearer {{ _.access_token }}" }],
+      "_type": "request"
+    },
+    {
+      "_id": "req_admin_mark_read",
+      "parentId": "fld_admin",
+      "modified": 1700000000000,
+      "created": 1700000000000,
+      "name": "Mark Message as Read",
+      "method": "PUT",
+      "url": "{{ _.base_url }}/admin/contact-messages/1/read",
+      "body": {},
+      "headers": [{ "name": "Authorization", "value": "Bearer {{ _.access_token }}" }],
+      "description": "Replace '1' with the actual message ID.",
+      "_type": "request"
+    },
+    {
+      "_id": "req_admin_testimonials",
+      "parentId": "fld_admin",
+      "modified": 1700000000000,
+      "created": 1700000000000,
+      "name": "Get All Testimonials",
+      "method": "GET",
+      "url": "{{ _.base_url }}/admin/testimonials?page=0&size=20",
+      "body": {},
+      "headers": [{ "name": "Authorization", "value": "Bearer {{ _.access_token }}" }],
+      "_type": "request"
+    },
+    {
+      "_id": "req_admin_approve_testimonial",
+      "parentId": "fld_admin",
+      "modified": 1700000000000,
+      "created": 1700000000000,
+      "name": "Approve Testimonial",
+      "method": "PUT",
+      "url": "{{ _.base_url }}/admin/testimonials/1/approve",
+      "body": {},
+      "headers": [{ "name": "Authorization", "value": "Bearer {{ _.access_token }}" }],
+      "description": "Replace '1' with the actual testimonial ID.",
+      "_type": "request"
+    }
+  ]
+}

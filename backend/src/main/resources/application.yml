@@ -1,0 +1,211 @@
+server:
+  port: 8080
+  servlet:
+    context-path: /api
+
+spring:
+  application:
+    name: parcelbox-backend
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/parcelbox_db?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true}
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:admin}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      maximum-pool-size: 20
+      minimum-idle: 5
+      connection-timeout: 30000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+  jpa:
+    open-in-view: true
+    hibernate:
+      ddl-auto: none
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQLDialect
+        format_sql: true
+        jdbc:
+          batch_size: 50
+        order_inserts: true
+        order_updates: true
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+    repair-on-migrate: true
+
+  # RabbitMQ
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USER:guest}
+    password: ${RABBITMQ_PASS:guest}
+    virtual-host: /
+
+  # Mail
+  mail:
+    host: ${MAIL_HOST:smtp.gmail.com}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USERNAME:parcelboxcourier@gmail.com}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+    templates:
+      path: classpath:templates/email/
+
+  # File upload
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 50MB
+
+# JWT
+jwt:
+  secret: ${JWT_SECRET:4261726365744261726365744261726365744261726365744261726365744261}
+  expiration: ${JWT_EXPIRATION:86400000}
+  refresh-expiration: ${JWT_REFRESH_EXPIRATION:604800000}
+
+# OpenAPI / Swagger
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    operationsSorter: method
+    tags-sorter: alpha
+  info:
+    title: ParcelBox International Couriers API
+    description: Enterprise REST API for Parcel Box International Couriers Management System
+    version: 2.0.0
+    contact:
+      name: ParcelBox Support
+      email: parcelboxcourier@gmail.com
+
+# Payment Gateways
+payment:
+  razorpay:
+    key-id: ${RAZORPAY_KEY_ID:}
+    key-secret: ${RAZORPAY_KEY_SECRET:}
+    webhook-secret: ${RAZORPAY_WEBHOOK_SECRET:}
+  stripe:
+    publishable-key: ${STRIPE_PUBLISHABLE_KEY:}
+    secret-key: ${STRIPE_SECRET_KEY:}
+    webhook-secret: ${STRIPE_WEBHOOK_SECRET:}
+
+# Storage (S3 / MinIO)
+storage:
+  provider: ${STORAGE_PROVIDER:local}   # local | s3 | minio
+  local:
+    base-path: ${LOCAL_STORAGE_PATH:./uploads}
+    base-url: ${LOCAL_STORAGE_URL:http://localhost:8080/api/files}
+  s3:
+    endpoint: ${S3_ENDPOINT:http://localhost:9000}
+    region: ${S3_REGION:ap-south-1}
+    bucket: ${S3_BUCKET:parcelbox-storage}
+    access-key: ${S3_ACCESS_KEY:minioadmin}
+    secret-key: ${S3_SECRET_KEY:minioadmin}
+    path-style: ${S3_PATH_STYLE:true}
+
+# Notifications
+notifications:
+  email:
+    enabled: ${EMAIL_ENABLED:true}
+    from: ${MAIL_USERNAME:parcelboxcourier@gmail.com}
+    from-name: "Parcel Box Couriers"
+  sms:
+    enabled: ${SMS_ENABLED:false}
+    provider: ${SMS_PROVIDER:twilio}
+    twilio:
+      account-sid: ${TWILIO_ACCOUNT_SID:}
+      auth-token: ${TWILIO_AUTH_TOKEN:}
+      from-number: ${TWILIO_FROM_NUMBER:}
+  whatsapp:
+    enabled: ${WHATSAPP_ENABLED:false}
+    api-url: ${WHATSAPP_API_URL:}
+    token: ${WHATSAPP_TOKEN:}
+
+# RabbitMQ Queues
+rabbitmq:
+  exchanges:
+    notifications: parcelbox.notifications
+    shipments: parcelbox.shipments
+  queues:
+    email: parcelbox.email.queue
+    sms: parcelbox.sms.queue
+    tracking-sync: parcelbox.tracking.sync.queue
+
+# Rate Limiting
+rate-limit:
+  enabled: ${RATE_LIMIT_ENABLED:true}
+  default-capacity: 100
+  default-refill-per-minute: 100
+  auth-capacity: 10
+  auth-refill-per-minute: 10
+
+# Company configuration
+company:
+  name: "Parcel Box International Couriers"
+  tagline: "The Best Way For Your International Courier Needs"
+  address: "9-11-677, 11th Lane Extension, Syamalanagar, Guntur - 522006"
+  phone1: "9640314444"
+  phone2: "9640316666"
+  email: "parcelboxcourier@gmail.com"
+
+# Cors
+cors:
+  allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:3000,http://localhost:80}
+
+# Resilience4j Circuit Breakers for courier partner APIs
+resilience4j:
+  circuitbreaker:
+    instances:
+      courierPartner:
+        registerHealthIndicator: true
+        slidingWindowSize: 10
+        minimumNumberOfCalls: 5
+        permittedNumberOfCallsInHalfOpenState: 3
+        automaticTransitionFromOpenToHalfOpenEnabled: true
+        waitDurationInOpenState: 30s
+        failureRateThreshold: 50
+  retry:
+    instances:
+      courierPartner:
+        maxAttempts: 3
+        waitDuration: 1s
+
+# Actuator / Monitoring
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus,env,loggers
+  endpoint:
+    health:
+      show-details: when-authorized
+    prometheus:
+      enabled: true
+  metrics:
+    export:
+      prometheus:
+        enabled: true
+    tags:
+      application: parcelbox-backend
+
+logging:
+  level:
+    com.parcelbox: DEBUG
+    org.springframework.security: INFO
+    org.springframework.amqp: INFO
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+  file:
+    name: logs/parcelbox.log
+    max-size: 50MB
+    max-history: 30
